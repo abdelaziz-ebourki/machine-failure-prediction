@@ -31,4 +31,4 @@
 - notebooks/ : les phases CRISP-DM
 - data/processed/ : les splits générés par le notebook 02 (gitignored: t9der t3awed tgennerihom b re-run).
 - reports/figures/ : les figures générées par les notebooks (trackés 3lax? so2alon Sa3bon).
-- ila 9riti hadxi kamel rak naDi o makat3anix men ADHD
+- ila 9riti hadxi kamel rak naDi o makat3anix men brainrot
