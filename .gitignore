@@ -9,6 +9,9 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
+# Generated data artifacts (reproducible from raw data and code)
+data/processed/
+
 # Tooling caches
 .pytest_cache/
 .ruff_cache/
