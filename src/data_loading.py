@@ -38,8 +38,8 @@ def validate_machine_data(dataframe: pd.DataFrame) -> None:
     if dataframe.isna().any().any():
         raise ValueError("The dataset contains missing values.")
 
-    if dataframe.duplicated().any():
-        raise ValueError("The dataset contains duplicated rows.")
+    if dataframe.drop(columns=IDENTIFIER_COLUMNS).duplicated().any():
+        raise ValueError("The dataset contains duplicated rows (ignoring identifiers).")
 
     unique_identifier_column = IDENTIFIER_COLUMNS[0]
     if not dataframe[unique_identifier_column].is_unique:
