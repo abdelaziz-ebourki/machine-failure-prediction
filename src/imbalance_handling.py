@@ -7,7 +7,7 @@ purpose: they are a model parameter, not a data transformation.
 
 import pandas as pd
 from imblearn.combine import SMOTETomek
-from imblearn.over_sampling import SMOTE, SMOTENC, RandomOverSampler
+from imblearn.over_sampling import SMOTENC, RandomOverSampler
 from imblearn.under_sampling import RandomUnderSampler
 
 from src.configuration import MACHINE_TYPE_COLUMN, RANDOM_SEED
