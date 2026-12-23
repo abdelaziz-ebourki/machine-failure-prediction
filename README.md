@@ -22,13 +22,18 @@
 
    pip install -r requirements.txt
 
-4. run
+4. run:
+   jupyter lab
+   # ola
+   jupyter notebook
+   # b3dha helli les notebooks b tartib 0N
 
 ## Structure dyal le projet:
 
 - raw-data/ : les données brutes (AI4I 2020) — mat9arrebx lihom this part is holly.
-- src/ : le code réutilisable (configuration, data loading, feature engineering).
+- src/ : le code réutilisable (configuration, data loading, feature engineering, imbalance handling, preprocessing).
 - notebooks/ : les phases CRISP-DM
-- data/processed/ : les splits générés par le notebook 02 (gitignored: t9der t3awed tgennerihom b re-run).
+- data/processed/ : les splits o les variants resamplés générés par le notebook 02 (gitignored: t9der t3awed tgennerihom b re-run).
 - reports/figures/ : les figures générées par les notebooks (trackés 3lax? so2alon Sa3bon).
+- docs/ : le brief dyal le projet, le document de référence o le data dictionary.
 - ila 9riti hadxi kamel rak naDi o makat3anix men brainrot
