@@ -9,7 +9,10 @@ PROCESSED_DATA_DIRECTORY = PROJECT_ROOT_DIRECTORY / "data" / "processed"
 REPORTS_FIGURES_DIRECTORY = PROJECT_ROOT_DIRECTORY / "reports" / "figures"
 
 RANDOM_SEED = 42
-TEST_SIZE_FRACTION = 0.2 # 20% for Test
+TEST_SIZE_FRACTION = 0.2  # 20% for Test
+
+# Strata smaller than this are merged before the train/test stratification.
+MINIMUM_STRATUM_SIZE = 5
 
 # The raw file stores temperatures in Kelvin; the project works in Celsius.
 KELVIN_TO_CELSIUS_OFFSET = 273.15

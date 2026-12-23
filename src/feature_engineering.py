@@ -8,6 +8,7 @@ from src.configuration import (
     ENGINEERED_FEATURE_COLUMNS,
     FAILURE_MODE_COLUMNS,
     MECHANICAL_POWER_COLUMN,
+    MINIMUM_STRATUM_SIZE,
     OVERSTRAIN_COLUMN,
     PROCESSED_DATA_DIRECTORY,
     RANDOM_SEED,
@@ -62,6 +63,37 @@ def build_failure_mode_targets(dataframe: pd.DataFrame) -> pd.DataFrame:
     return dataframe[FAILURE_MODE_COLUMNS].astype(int)
 
 
+def build_stratification_labels(
+    binary_target: pd.Series,
+    failure_mode_targets: pd.DataFrame,
+) -> pd.Series:
+    """Assign each row a stratum used to balance the train/test split.
+
+    - healthy rows form one stratum, so the failure rate stays exact,
+    - failing rows are grouped by their rarest flagged mode, so every failure
+      mode is spread proportionally over train and test,
+    - the unexplained failures and any stratum smaller than the minimum size
+      are merged into one "other_failure" stratum.
+    """
+    rarest_first_mode_columns = failure_mode_targets.sum().sort_values().index
+
+    stratification_labels = pd.Series("healthy", index=binary_target.index)
+    stratification_labels[binary_target == 1] = "unexplained_failure"
+    for mode_column in rarest_first_mode_columns:
+        unassigned_failure = stratification_labels == "unexplained_failure"
+        flagged = failure_mode_targets[mode_column] == 1
+        stratification_labels[unassigned_failure & flagged] = mode_column
+
+    stratification_labels = stratification_labels.replace(
+        {"unexplained_failure": "other_failure"}
+    )
+    stratum_counts = stratification_labels.value_counts()
+    small_strata = stratum_counts[stratum_counts < MINIMUM_STRATUM_SIZE].index
+    return stratification_labels.replace(
+        {label: "other_failure" for label in small_strata}
+    )
+
+
 def split_train_test_data(
     features: pd.DataFrame,
     binary_target: pd.Series,
@@ -69,9 +101,14 @@ def split_train_test_data(
 ) -> dict:
     """Split features and targets into stratified train/test sets.
 
-    Stratification uses the binary failure target so the rare failure rate is
-    preserved in both sets. Returns a dictionary with one entry per split.
+    Stratification uses a combined label (healthy rows, each failure mode
+    grouped by its rarest mode, other failures) so both sets keep the rare
+    failure rate and the failure-mode proportions. Returns a dictionary with
+    one entry per split.
     """
+    stratification_labels = build_stratification_labels(
+        binary_target, failure_mode_targets
+    )
     (
         features_train,
         features_test,
@@ -85,7 +122,7 @@ def split_train_test_data(
         failure_mode_targets,
         test_size=TEST_SIZE_FRACTION,
         random_state=RANDOM_SEED,
-        stratify=binary_target,
+        stratify=stratification_labels,
     )
     return {
         "features_train": features_train,
