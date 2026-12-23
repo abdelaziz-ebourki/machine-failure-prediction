@@ -49,6 +49,17 @@ def apply_random_oversampling(
     return sampler.fit_resample(features, target)
 
 
+def build_smotenc_sampler(encoded_features: pd.DataFrame) -> SMOTENC:
+    """Return a SMOTENC sampler that keeps the machine type categorical."""
+    categorical_feature_indices = [
+        encoded_features.columns.get_loc(MACHINE_TYPE_COLUMN)
+    ]
+    return SMOTENC(
+        categorical_features=categorical_feature_indices,
+        random_state=RANDOM_SEED,
+    )
+
+
 def apply_smote(
     features: pd.DataFrame, target: pd.Series
 ) -> tuple[pd.DataFrame, pd.Series]:
@@ -58,13 +69,7 @@ def apply_smote(
     being interpolated like a numeric value.
     """
     encoded_features, category_by_code = encode_machine_type_as_codes(features)
-    categorical_feature_indices = [
-        encoded_features.columns.get_loc(MACHINE_TYPE_COLUMN)
-    ]
-    sampler = SMOTENC(
-        categorical_features=categorical_feature_indices,
-        random_state=RANDOM_SEED,
-    )
+    sampler = build_smotenc_sampler(encoded_features)
     resampled_features, resampled_target = sampler.fit_resample(encoded_features, target)
     return decode_machine_type(resampled_features, category_by_code), resampled_target
 
@@ -72,9 +77,15 @@ def apply_smote(
 def apply_smotetomek(
     features: pd.DataFrame, target: pd.Series
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Oversample with SMOTE, then remove overlapping points with Tomek links."""
+    """Oversample with SMOTE, then remove overlapping points with Tomek links.
+
+    The SMOTE step is a SMOTENC, for the same machine-type reason as above.
+    """
     encoded_features, category_by_code = encode_machine_type_as_codes(features)
-    sampler = SMOTETomek(random_state=RANDOM_SEED)
+    sampler = SMOTETomek(
+        smote=build_smotenc_sampler(encoded_features),
+        random_state=RANDOM_SEED,
+    )
     resampled_features, resampled_target = sampler.fit_resample(encoded_features, target)
     return decode_machine_type(resampled_features, category_by_code), resampled_target
 
